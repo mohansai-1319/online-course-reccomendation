@@ -1,7 +1,5 @@
-
 import streamlit as st
 import pandas as pd
-import numpy as np
 
 # Load data
 @st.cache_data
@@ -10,26 +8,23 @@ def load_data():
 
 df = load_data()
 
-# Title
-st.title("🎓 Online Course Recommendation System")
+st.title("🎯 Online Course Recommender")
 
-# User input
-user_interest = st.text_input("Enter your area of interest (e.g., Python, Data Science, AI):")
+user_input = st.text_input("Enter a keyword to find relevant courses (e.g. Python, Machine, Excel):")
 
-# Recommendation logic (simple content-based filtering)
-def recommend_courses(interest, df, top_n=5):
-    mask = df['course_name'].str.contains(interest, case=False, na=False) | df['course_description'].str.contains(interest, case=False, na=False)
-    results = df[mask].sort_values(by='rating', ascending=False).head(top_n)
-    return results[['course_name', 'rating', 'platform', 'course_url']]
+# Simple keyword search in course_name
+def recommend_courses(query, df, top_n=5):
+    mask = df['course_name'].str.contains(query, case=False, na=False)
+    return df[mask].sort_values(by='rating', ascending=False).head(top_n)
 
-# Show recommendations
-if user_interest:
-    recommendations = recommend_courses(user_interest, df)
-    if not recommendations.empty:
-        st.success("Here are some course recommendations:")
-        for idx, row in recommendations.iterrows():
-            st.markdown(f"**[{row['course_name']}]({row['course_url']})**")
-            st.write(f"⭐ Rating: {row['rating']} | 🏫 Platform: {row['platform']}")
+if user_input:
+    results = recommend_courses(user_input, df)
+    if not results.empty:
+        st.success("Top matching courses:")
+        for _, row in results.iterrows():
+            st.markdown(f"### {row['course_name']}")
+            st.write(f"👨‍🏫 Instructor: {row['instructor']}")
+            st.write(f"📘 Level: {row['difficulty_level']}  | ⭐ Rating: {row['rating']}")
             st.markdown("---")
     else:
         st.warning("No matching courses found. Try another keyword.")
